@@ -14,8 +14,11 @@
 - [x] Uma mensagem quando nenhum resultado for encontrado
 - [x] Código organizado em funções e módulos
 - [x] App publicado no Streamlit Community Cloud
+
 ## Funcionalidade extra
-Será feito um mecanismo de câmbio para a moeda do país
+- Câmbio de R$ para a moeda do país determinado
+- Lista de países para viajar
+
 ## Como rodar
 Siga o passo a passo abaixo:
 1. Abra o terminal dentro da pasta do projeto e crie o ambiente virtual com o seguinte comando: python -m venv .venv
