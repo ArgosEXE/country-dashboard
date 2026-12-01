@@ -8,7 +8,7 @@ import dados
 
 
 STATUS = ["Quero viajar", "Em viagem", "Já viajei"]
-
+ORDENS = ["Nome (A-Z)", "Maior população", "Menor população", "Maior PIB per capita", "Menor PIB per capita"]
 
 def build_table(countries):
     """Prepara as linhas que aparecem na tabela, com nomes de coluna amigáveis."""
@@ -72,6 +72,24 @@ def filter_for_region(countries, region):
     result = [country for country in countries if format_region(country["regiao"]) == region]
     return result
 
+def sort_countries(countries, ordem):
+    """Ordena os países conforme o critério escolhido."""
+    if ordem == "Maior população":
+        return sorted(countries, key=lambda c: int(c["populacao"]), reverse=True)
+    elif ordem == "Menor população":
+        return sorted(countries, key=lambda c: int(c["populacao"]))
+    elif ordem == "Maior PIB per capita":
+        return sorted(
+            countries,
+            key=lambda c: float(str(c["pib_per_capita"]).replace(",", ".")) if c["pib_per_capita"] else 0.0,
+            reverse=True,
+        )
+    elif ordem == "Menor PIB per capita":
+        return sorted(
+            countries,
+            key=lambda c: float(str(c["pib_per_capita"]).replace(",", ".")) if c["pib_per_capita"] else 0.0,
+        )
+    return sorted(countries, key=lambda c: c["pais"])
 
 def format_region(region: str):
     """Traduz os nomes das regiões"""
@@ -162,6 +180,15 @@ def list_countries_names(countries):
         countries_names.append(country["pais"])
     return countries_names
 
+def favorite_region(travel_wish_list):
+    """Devolve a região que mais aparece nos desejos de viagem."""
+    if not travel_wish_list:
+        return "Nenhuma"
+    contagem = {}
+    for wish in travel_wish_list.values():
+        reg = format_region(wish["regiao"]) or wish["regiao"]
+        contagem[reg] = contagem.get(reg, 0) + 1
+    return max(contagem, key=contagem.get)
 
 def show_countries(countries):
 
@@ -172,13 +199,15 @@ def show_countries(countries):
     col2.metric("País mais populoso: ", population_bigger)
     col3.metric("País menos populoso: ", population_smaller)
 
-    col_search, col_regions = st.columns(2)
+    col_search, col_regions, col_order = st.columns(3)
 
     search = col_search.text_input("Buscar países")
     region = col_regions.selectbox("Filtrar por Região", ["Todas"] + list_regions(countries))
+    ordem = col_order.selectbox("Ordenar por", ORDENS)
 
     found = filter_for_region(countries, region)
     found = search_for_name(found, search)
+    found = sort_countries(found, ordem)
 
     countries_amount = len(found)
 
@@ -221,7 +250,7 @@ def show_travel_wish_list(travel_wish_list):
     """Mostra os paises que deseja viajar salvos."""
     col1, col2 = st.columns(2)
     col1.metric("Desejos de Viagem", len(travel_wish_list))
-    col2.metric("Região favorita", f"")
+    col2.metric("Região favorita", favorite_region(travel_wish_list))
     travel_wish_list_amount = len(travel_wish_list)
     if travel_wish_list_amount == 0:
         st.warning("Nenhum desejo de viagem adicionado")
