@@ -245,6 +245,21 @@ def build_travel_wish_table(travel_wish_list):
         tabela.append(linha)
     return tabela
 
+def definir_wallpaper():
+    """Define o wallpaper do dashboard."""
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-image: url("https://images.unsplash.com/photo-1451187580459-43490279c0fa?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
+            background-attachment: fixed;
+            background-size: cover;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
 
 def show_travel_wish_list(travel_wish_list):
     """Mostra os paises que deseja viajar salvos."""
@@ -282,6 +297,7 @@ def main():
     countries = dados.load_countries()
     travel_wish_list = dados.load_travel_wish()
 
+    definir_wallpaper()
     sidebar(countries)
 
     aba_paises, aba_desejo_viagem = st.tabs(["Países", "Desejo viajar"])
